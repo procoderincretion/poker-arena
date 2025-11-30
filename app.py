@@ -100,6 +100,80 @@ st.markdown("""
     div[data-testid="stMetricValue"] {
         font-size: 1.5rem;
     }
+    
+    .buy-in-label {
+        color: #ff3b30;
+        font-weight: 700;
+        font-size: 0.9rem;
+        margin-bottom: 5px;
+    }
+    
+    .cash-out-label {
+        color: #34c759;
+        font-weight: 700;
+        font-size: 0.9rem;
+        margin-bottom: 5px;
+    }
+    
+    .buy-in-section button {
+        background-color: #ff3b30 !important;
+        color: white !important;
+        border: none !important;
+    }
+    
+    .buy-in-section button:hover {
+        background-color: #e0342b !important;
+    }
+    
+    .cash-out-section button {
+        background-color: #34c759 !important;
+        color: white !important;
+        border: none !important;
+    }
+    
+    .cash-out-section button:hover {
+        background-color: #2db84f !important;
+    }
+    
+    .buyin-btn {
+        display: inline-block;
+        background-color: #ff3b30;
+        color: white;
+        border: none;
+        padding: 12px 18px;
+        border-radius: 8px;
+        font-weight: 600;
+        margin: 5px 5px 5px 0;
+        cursor: pointer;
+        font-size: 0.95rem;
+        transition: background-color 0.2s;
+        width: 100%;
+        text-align: center;
+    }
+    
+    .buyin-btn:hover {
+        background-color: #e0342b;
+    }
+    
+    .cashout-btn {
+        display: inline-block;
+        background-color: #34c759;
+        color: white;
+        border: none;
+        padding: 12px 18px;
+        border-radius: 8px;
+        font-weight: 600;
+        margin: 5px 5px 5px 0;
+        cursor: pointer;
+        font-size: 0.95rem;
+        transition: background-color 0.2s;
+        width: 100%;
+        text-align: center;
+    }
+    
+    .cashout-btn:hover {
+        background-color: #2db84f;
+    }
 </style>
 """, unsafe_allow_html=True)
 
@@ -305,6 +379,7 @@ with tab1:
                 else:
                     st.write(f"**Net Position:** ₹0 EVEN")
                 
+                st.markdown("<div style='background-color: rgba(255, 59, 48, 0.15); padding: 15px; border-left: 4px solid #ff3b30; border-radius: 8px; margin: 10px 0;'><p style='color: #ff3b30; font-weight: 700; margin: 0 0 10px 0;'>🔴 BUY-IN (Money In)</p>", unsafe_allow_html=True)
                 col1, col2, col3 = st.columns(3)
                 with col1:
                     if st.button(f"+ ₹200", key=f"buy200_{pid}"):
@@ -318,7 +393,9 @@ with tab1:
                     if st.button(f"+ ₹1000", key=f"buy1000_{pid}"):
                         add_transaction(db, pid, active_session.id, "BUY_IN", 1000)
                         st.rerun()
+                st.markdown("</div>", unsafe_allow_html=True)
                 
+                st.markdown("<div style='background-color: rgba(52, 199, 89, 0.15); padding: 15px; border-left: 4px solid #34c759; border-radius: 8px; margin: 10px 0;'><p style='color: #34c759; font-weight: 700; margin: 0 0 10px 0;'>🟢 CASH-OUT (Money Out)</p>", unsafe_allow_html=True)
                 col1, col2, col3 = st.columns(3)
                 with col1:
                     if st.button(f"- ₹200", key=f"cash200_{pid}"):
@@ -332,20 +409,21 @@ with tab1:
                     if st.button(f"- ₹1000", key=f"cash1000_{pid}"):
                         add_transaction(db, pid, active_session.id, "CASH_OUT", 1000)
                         st.rerun()
+                st.markdown("</div>", unsafe_allow_html=True)
                 
-                col1, col2 = st.columns([3, 1])
+                st.markdown("<div style='background-color: #f4f4f9; padding: 12px; border-radius: 8px; margin: 10px 0;'><p style='font-size: 0.85rem; color: #6a6a6a; margin: 0 0 8px 0;'>💰 Custom Amount:</p>", unsafe_allow_html=True)
+                col1, col2, col3 = st.columns([2, 1, 1])
                 with col1:
                     custom_amount = st.number_input("Custom Amount", min_value=1, value=100, key=f"custom_{pid}", label_visibility="collapsed")
                 with col2:
-                    c1, c2 = st.columns(2)
-                    with c1:
-                        if st.button("➕", key=f"add_{pid}"):
-                            add_transaction(db, pid, active_session.id, "BUY_IN", custom_amount)
-                            st.rerun()
-                    with c2:
-                        if st.button("➖", key=f"sub_{pid}"):
-                            add_transaction(db, pid, active_session.id, "CASH_OUT", custom_amount)
-                            st.rerun()
+                    if st.button("➕ Buy-In", key=f"add_{pid}"):
+                        add_transaction(db, pid, active_session.id, "BUY_IN", custom_amount)
+                        st.rerun()
+                with col3:
+                    if st.button("➖ Cash-Out", key=f"sub_{pid}"):
+                        add_transaction(db, pid, active_session.id, "CASH_OUT", custom_amount)
+                        st.rerun()
+                st.markdown("</div>", unsafe_allow_html=True)
                 
                 st.divider()
     else:
@@ -489,3 +567,33 @@ st.sidebar.markdown("""
 3. Track buy-ins (+) and cash-outs (-)
 4. End session to save stats
 """)
+
+st.sidebar.markdown("---")
+st.sidebar.markdown("### ⚠️ Danger Zone")
+
+if 'confirm_reset' not in st.session_state:
+    st.session_state.confirm_reset = False
+
+if st.sidebar.button("🗑️ Reset All Data", type="secondary"):
+    st.session_state.confirm_reset = True
+
+if st.session_state.confirm_reset:
+    st.sidebar.warning("This will DELETE all players, sessions, and transactions!")
+    col1, col2 = st.sidebar.columns(2)
+    with col1:
+        if st.button("✅ Yes, Reset"):
+            db = get_db()
+            db.query(Transaction).delete()
+            db.query(SessionResult).delete()
+            db.query(GameSession).delete()
+            db.query(Player).delete()
+            db.commit()
+            db.close()
+            st.session_state.confirm_reset = False
+            st.session_state.session_players = {}
+            st.success("Database reset complete!")
+            st.rerun()
+    with col2:
+        if st.button("❌ Cancel"):
+            st.session_state.confirm_reset = False
+            st.rerun()
